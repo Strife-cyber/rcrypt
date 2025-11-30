@@ -4,7 +4,7 @@ pub mod zip;
 pub mod keys;
 pub mod helpers;
 
-use eframe::{egui, epi};
+use eframe::{egui, App};
 
 struct AppState {
     folder_path: String,
@@ -13,12 +13,8 @@ struct AppState {
     status: String,
 }
 
-impl epi::App for AppState {
-    fn name(&self) -> &str {
-        "Folder Protector"
-    }
-
-    fn update(&mut self, ctx: &egui::Context, _frame: &mut epi::Frame) {
+impl App for AppState {
+    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         egui::CentralPanel::default().show(ctx, |ui| {
             ui.heading("Folder Encryption Tool");
 
@@ -82,11 +78,11 @@ fn main() -> eframe::Result<()> {
     eframe::run_native(
         "Folder Protector",
         options,
-        Box::new(|_cc| Box::new(AppState {
+        Box::new(|_cc| Ok(Box::new(AppState {
             folder_path: "".into(),
             enc_file_path: "".into(),
             password: "".into(),
             status: "".into(),
-        })),
+        }))),
     )
 }

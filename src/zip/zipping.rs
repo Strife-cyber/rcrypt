@@ -1,7 +1,6 @@
 use std::fs;
 use std::fs::File;
 use walkdir::WalkDir;
-use std::io::{Read, Write};
 use zip::write::FileOptions;
 use std::path::{Path, PathBuf};
 use zip::{CompressionMethod, ZipArchive};
@@ -57,12 +56,17 @@ impl Zipper {
             options = options.compression_method(method).unix_permissions(0o755);
         }
 
-        zip.start_file(src_file, options)?;
+        // Extraire uniquement le nom du fichier depuis le chemin complet
+        let file_name = Path::new(src_file)
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or(src_file);
 
+        zip.start_file(file_name, options)?;
+
+        // Utiliser std::io::copy pour streamer les données par chunks au lieu de charger tout en mémoire
         let mut file = File::open(src_file)?;
-        let mut buffer = Vec::new();
-        file.read_to_end(&mut buffer)?;
-        zip.write_all(&buffer)?;
+        std::io::copy(&mut file, &mut zip)?;
 
         zip.finish()?;
         Ok(())
